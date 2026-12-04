@@ -1,4 +1,5 @@
 {
+  "lang": "简体中文",
   "common": {
     "appName": "疾风管理系统",
     "admin": "admin",
@@ -1328,7 +1329,7 @@
         }
       },
       "showcase": {
-        "title": "组件示例 Component Showcase",
+        "title": "组件示例",
         "desc": "本页集中演示 jffast 后台模板实际使用的全部 TDesign 组件及共享业务组件，每个组件均提供「可运行的实时示例」+「可一键复制的代码片段」，方便照着做。",
         "navTitle": "组件分类",
         "viewCode": "查看代码",
@@ -1481,7 +1482,7 @@
           "switchTo": "已切换到：{val}"
         },
         "shared": {
-          "sectionDesc": "以下为 jffast 框架内置的共享业务组件（位于 @/components），开箱即用。",
+          "sectionDesc": "以下为 jffast 框架内置的共享业务组件（位于 components 目录），开箱即用。",
           "treeSelectTitle": "DeptUserTreeSelect 部门人员树选择",
           "langTitle": "LanguageSwitcher 语言切换",
           "personPlaceholder": "请选择人员",

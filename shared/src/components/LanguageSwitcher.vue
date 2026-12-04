@@ -20,13 +20,9 @@ limitations under the License.
       <translate-icon />
     </t-button>
     <t-dropdown-menu>
-      <t-dropdown-item
-        v-for="(lang, index) in languageList"
-        :key="index"
-        :value="lang.value"
-        @click="(options: any) => changeLang(options.value as string)"
-        >{{ lang.content }}</t-dropdown-item
-      ></t-dropdown-menu
+      <t-dropdown-item v-for="(lang, index) in languageList" :key="index" :value="lang.value" @click="changeLang">{{
+        lang.content
+      }}</t-dropdown-item></t-dropdown-menu
     >
   </t-dropdown>
 </template>
@@ -38,7 +34,14 @@ import { useLocale } from '@/locales/useLocale';
 
 const { changeLocale } = useLocale();
 
-const changeLang = (lang: string) => {
-  changeLocale(lang);
+// TDesign 1.20 slot 用法的真实点击契约：menu 包装器把「选项对象」作为 onClick 第一参
+// （dropdown-menu.mjs handleItemClick: data.onClick.call(data, data, context)），而其
+// 类型声明写的是 value 本身——这里两种形态都兼容，取到值后再切换。
+const changeLang = (selected: unknown) => {
+  const raw =
+    typeof selected === 'object' && selected !== null && 'value' in (selected as Record<string, unknown>)
+      ? (selected as Record<string, unknown>).value
+      : selected;
+  changeLocale(String(raw));
 };
 </script>

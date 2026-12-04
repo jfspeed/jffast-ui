@@ -183,15 +183,16 @@ const pickColor = ref('#0052d9');
   gap: 8px;
   padding: 16px 0;
   text-align: center;
+}
 
-  &__title {
-    font: var(--td-font-title-large);
-    color: var(--td-text-color-primary);
-  }
+.result-block__title {
+  font: var(--td-font-title-large);
+  font-size: 20px;
+  color: var(--td-text-color-primary);
+}
 
-  &__subtitle {
-    font: var(--td-font-body-medium);
-    color: var(--td-text-color-secondary);
-  }
+.result-block__subtitle {
+  font: var(--td-font-body-medium);
+  color: var(--td-text-color-secondary);
 }
 </style>

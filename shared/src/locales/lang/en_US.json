@@ -1,4 +1,5 @@
 {
+  "lang": "English",
   "common": {
     "appName": "jffast Admin",
     "admin": "admin",
@@ -1481,7 +1482,7 @@
           "switchTo": "Switched to: {val}"
         },
         "shared": {
-          "sectionDesc": "The following are shared business components built into the jffast framework (in @/components), ready to use.",
+          "sectionDesc": "The following are shared business components built into the jffast framework (in the components directory), ready to use.",
           "treeSelectTitle": "DeptUserTreeSelect Department/User Tree Select",
           "langTitle": "LanguageSwitcher Language Switch",
           "personPlaceholder": "Please select a person",

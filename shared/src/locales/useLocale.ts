@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-import { useLocalStorage } from '@vueuse/core';
 import type { GlobalConfigProvider } from 'tdesign-vue-next';
 import { computed } from 'vue';
 
@@ -29,12 +28,15 @@ export function useLocale() {
       i18n.global.locale.value = val;
     },
   });
-  const storedLocale = useLocalStorage<SupportedLocale>(localeConfigKey, 'zh_CN');
 
   const changeLocale = (lang: string) => {
     const validLang = supportedLocales.includes(lang as SupportedLocale) ? (lang as SupportedLocale) : 'zh_CN';
     locale.value = validLang;
-    storedLocale.value = validLang;
+    // VueUse 14 的 useLocalStorage 写入经 pre-flush watchPausable 异步落盘，实测在本装配
+    // 路径下从不触发（真实点击后标题即时切换、2 秒内零次 setItem，刷新后回退 zh_CN——
+    // 见 flow 证据 dev-r2s3）；初始语言读取只认 localStorage（getInitialLocale），
+    // 因此这里显式同步写同一键，保证刷新持久化语义成立。
+    localStorage.setItem(localeConfigKey, validLang);
     // 刷新持久化的翻译数据
     useNotificationStore().refreshMsgData();
   };

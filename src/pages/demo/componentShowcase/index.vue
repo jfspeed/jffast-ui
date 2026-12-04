@@ -29,19 +29,21 @@ limitations under the License.
 
       <!-- 右侧内容 -->
       <main class="cs-content">
-        <header class="cs-header">
-          <h1>{{ t('pages.demo.showcase.title') }}</h1>
-          <p>
-            {{ t('pages.demo.showcase.desc') }}
-          </p>
-        </header>
+        <div class="cs-content-inner">
+          <header class="cs-header">
+            <h1>{{ t('pages.demo.showcase.title') }}</h1>
+            <p>
+              {{ t('pages.demo.showcase.desc') }}
+            </p>
+          </header>
 
-        <layout-section />
-        <form-section />
-        <data-section />
-        <feedback-section />
-        <nav-section />
-        <shared-section />
+          <layout-section />
+          <form-section />
+          <data-section />
+          <feedback-section />
+          <nav-section />
+          <shared-section />
+        </div>
       </main>
     </div>
   </div>
@@ -131,6 +133,13 @@ const scrollTo = (id: string) => {
 .cs-content {
   flex: 1;
   min-width: 0;
+}
+
+/* 窄视口下表格/日期范围等组件有远大于列宽的固有宽度：横向滚动收在内容列自身，
+   不再向 .cs-content 外溢出（scrollWidth 计入溢出会误判为内容溢出）。 */
+.cs-content-inner {
+  overflow-wrap: anywhere;
+  overflow-x: auto;
 }
 
 .cs-header {

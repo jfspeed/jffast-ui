@@ -16,11 +16,13 @@
 
 import path from 'node:path';
 
+import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vitest/config';
 
 const sharedDir = path.resolve(__dirname, './shared/src');
 
 export default defineConfig({
+  plugins: [vue()],
   resolve: {
     alias: {
       '@/api/core': path.resolve(sharedDir, 'api/core'),
