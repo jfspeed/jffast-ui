@@ -32,7 +32,7 @@ import Layout from '@/layouts/index.vue';
  * <p>其它约定与 {@code modules/system.ts} 完全一致：
  * <ul>
  *   <li>静态注册的**页面级权限**用 `meta.perm` 声明（守卫会校验，超管自动放行）；</li>
- *   <li>取值与菜单种子一一对应 —— 本文件对应 `jffast/sql/flow_sql.sql` 的 3001-3006；</li>
+ *   <li>取值与菜单种子一一对应 —— 本文件对应 `jffast/sql/system_init_data.sql` 的 3001-3006；</li>
  *   <li>没有枚举出来的页面不声明 perm，否则会让除超管外所有人都进不去。</li>
  * </ul>
  */
@@ -48,7 +48,7 @@ export default [
         en_US: 'Workflow',
       },
       icon: shallowRef(PreciseMonitorIcon),
-      // 与 flow_sql.sql 目录 3000 的 sort 一致
+      // 与 system_init_data.sql 工作流菜单 3000 的 sort 一致
       orderNo: 15,
     },
     children: [

@@ -27,7 +27,7 @@ import Layout from '@/layouts/index.vue';
  * 而路由守卫只能判断"路由是否注册" ⇒ 只要知道 URL 就能直达页面。因此这里用 `meta.perm`
  * 声明**页面级权限**（守卫 `src/permission.ts` 会校验；超管自动放行）。
  *
- * 取值原则：与菜单种子（`jffast/sql/system_init_data.sql` 的 1001-1011、`jffast/sql/sys_post.sql` 的 1012）一一对应。
+ * 取值原则：与菜单种子（`jffast/sql/system_init_data.sql` 的 1001-1014（含岗位 1012））一一对应。
  * **没有对应菜单权限的页面（如系统监控/缓存管理/OAuth2 接入配置）不声明** —— 声明了会让
  * 除超管外的人全部无法访问，而这些页面本就没有菜单权限可授。
  */

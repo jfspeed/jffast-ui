@@ -44,7 +44,7 @@ export default [
             zh_CN: '示例管理',
             en_US: 'Example',
           },
-          // 与 sql/demo_init_data.sql 的菜单 201/202 一致
+          // 与 sql/demo_all.sql 的菜单 201/202 一致
           perm: 'demo:example:view',
         },
       },
@@ -57,7 +57,7 @@ export default [
             zh_CN: '请假申请',
             en_US: 'Leave Application',
           },
-          // 与 sql/demo_init_data.sql 的菜单 205（demo:leave:view）一致：
+          // 与 sql/demo_all.sql 的菜单 205（demo:leave:view）一致：
           // 不声明时任意登录用户都能打开页面，接口随后 403。
           perm: 'demo:leave:view',
         },
@@ -71,7 +71,7 @@ export default [
             zh_CN: '租户隔离示例',
             en_US: 'Tenant Demo',
           },
-          // 与 sql/demo_init_data.sql 的菜单 204 一致
+          // 与 sql/demo_all.sql 的菜单 204 一致
           perm: 'demo:tenant-example:view',
         },
       },
