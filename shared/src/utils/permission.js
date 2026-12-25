@@ -57,8 +57,8 @@ export function hasRole(role) {
 
 function applyPermission(el, value) {
   // fail-closed：与 hasPermission 同口径。权限标识为空 / 拼错 / 常量没导入（value 为
-  // undefined）时一律按「无权限」移除元素 —— 原先这里 `if (!value) return` 直接放行，
-  // 于是写错权限标识的按钮反而永久可见，等于把 fail-closed 又开了个口子。
+  // undefined）时一律按「无权限」移除元素；若对空值直接放行，写错权限标识的按钮会永久可见，
+  // 等于把 fail-closed 开了个口子。
   if (!value || !hasPermission(value)) {
     el.parentNode?.removeChild(el);
   }

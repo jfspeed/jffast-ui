@@ -28,7 +28,7 @@
  *
  * 本模块是**单例**：整个应用只维持一条连接，多个组件通过订阅回调共享。
  * ⚠️ 因此**组件卸载时不要调用 `closeNotificationSocket()`**（布局切换 / HMR 都会触发卸载，
- * 那会把全应用的推送静默断开 —— 2026-09-24 评审发现）。连接生命周期只由两件事决定：
+ * 那会把全应用的推送静默断开）。连接生命周期只由两件事决定：
  * ① token 变化（登出自动断开、换账号自动重连）；② 显式登出流程。
  */
 
@@ -65,7 +65,7 @@ let socket: WebSocket | null = null;
 let retryCount = 0;
 let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
-/** 主动关闭标记：主动关闭后不再自动重连 */
+/** 主动关闭标记：主动关闭后不自动重连 */
 let manuallyClosed = false;
 /** 建连时使用的 token —— 用来发现"换了登录身份但连接还是旧的" */
 let connectedToken = '';
@@ -157,7 +157,7 @@ function scheduleReconnect() {
   if (fast) {
     retryCount += 1;
   } else if (!slowModeNotified) {
-    // 不再"6 次之后永久静默"：改为每 RETRY_SLOW_DELAY 兜底重试一次，直到连上或登出
+    // 快速重试用尽后不永久静默：每 RETRY_SLOW_DELAY 兜底重试一次，直到连上或登出
     slowModeNotified = true;
     console.info(`[ws] 快速重连 ${MAX_RETRY} 次仍未成功，转入每 ${RETRY_SLOW_DELAY / 60_000} 分钟的兜底重试`);
   }

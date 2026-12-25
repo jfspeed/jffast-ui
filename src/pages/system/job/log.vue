@@ -152,8 +152,8 @@ const columns = computed<PrimaryTableCol[]>(() => [
 ]);
 
 onMounted(() => {
-  // 必须用 useRoute()：旧写法读 window.$router.currentRoute，而本仓从未给 window.$router 赋值
-  // ⇒ query 恒为 undefined ⇒ 从「定时任务」跳转过来时 jobName/jobGroup 预筛选永远不生效。
+  // 必须用 useRoute()：window.$router 未赋值，读 window.$router.currentRoute 得到的 query 恒为
+  // undefined ⇒ 从「定时任务」跳转过来时 jobName/jobGroup 预筛选不生效。
   const query = route.query as { jobName?: string; jobGroup?: string };
   if (query?.jobName) {
     searchForm.jobName = query.jobName;

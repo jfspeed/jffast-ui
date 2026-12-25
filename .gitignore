@@ -15,11 +15,11 @@ __pycache__/
 .env.local
 .env.*.local
 # .env.release 同样不入库：release 构建用它承载 RSA 公钥等构建期变量，
-# README 的「快速开始」也这么写。此前只忽略 .env.local / .env.*.local
-# （后者要求以 .local 结尾，匹配不到 .env.release），照 README 建文件后一 commit 就入库。
+# README 的「快速开始」也这么写。.env.local / .env.*.local 要求以 .local 结尾，
+# 匹配不到 .env.release，需单独忽略。
 .env.release
 .env.release.*
-# .env.production 已废弃（release 构建使用 .env.release），重建后不得入库
+# .env.production 不用于 release 构建（release 读 .env.release），不得入库
 .env.production
 
 # Log files

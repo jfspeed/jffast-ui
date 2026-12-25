@@ -97,11 +97,11 @@ const file = createCrud('/sys/file', {
   download: (id, filename) => http.download(`/sys/file/download/${id}`, {}, filename),
   // 每次预览点击先换发：调用点见 src/pages/system/file/index.vue 的 openPreview
   getFileSignedUrl,
-  // 兼容旧名（全仓已无调用方，保留以免外部脚本依赖）
+  // 兼容既有导出名（全仓已无调用方，保留以免外部脚本依赖）
   signedUrl: getFileSignedUrl,
   delete: (id) => http.delete(`/sys/file/delete/${id}`),
   // 批量删除：后端确实实现了 DELETE /sys/file/batch（全仓唯一），故在此显式声明。
-  // createCrud 不再默认注入它——绝大多数资源并没有这个端点。
+  // createCrud 不默认注入 batchDelete：绝大多数资源并没有这个端点。
   // 请求体必须是**裸数组**：后端签名是 @RequestBody List<Long> ids，
   // 而 http.delete(url, data) 的 data 直接就是 body —— 写成 { data: ids }
   // 会被包成 {"data":[...]}，Jackson 反序列化成 List<Long> 直接 400。

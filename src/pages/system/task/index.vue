@@ -91,7 +91,7 @@ const statusMap = computed<Record<number, { label: string; theme: 'default' | 'p
     0: { label: t('pages.system.task.statusMap.pending'), theme: 'default' },
     1: { label: t('pages.system.task.statusMap.running'), theme: 'primary' },
     2: { label: t('pages.system.task.statusMap.done'), theme: 'success' },
-    // Tag 的主题取值是 danger（没有 error），此前写 'error' 会静默退化为默认灰
+    // Tag 的主题取值是 danger（没有 error）；写 'error' 会静默退化为默认灰
     3: { label: t('pages.system.task.statusMap.fail'), theme: 'danger' },
   }),
 );

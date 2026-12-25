@@ -32,7 +32,7 @@ describe('hasPermission', () => {
     userState.roles = [];
   });
 
-  // fail-closed（2026-10-14）：空/错字 perm 与「故意开放」不可区分，一律按无权限处理
+  // fail-closed：空/错字 perm 与「故意开放」不可区分，一律按无权限处理
   it('empty permission returns false', () => {
     expect(hasPermission(undefined)).toBe(false);
     expect(hasPermission('')).toBe(false);
@@ -66,10 +66,10 @@ describe('hasPermission', () => {
   });
 });
 
-// 指令层（v-permission）的 fail-closed。2026-10-16 之前 applyPermission 里是
-// `if (!value) return`，权限标识拼错 / PERMS 没导入（value 为 undefined）时按钮**永久可见**，
-// 而函数层 hasPermission 早已是 fail-closed —— 两处口径打架。这组用例专门钉住这个分支，
-// 防止它再次悄悄退回「空值放行」。
+// 指令层（v-permission）的 fail-closed：applyPermission 对空值必须移除元素，
+// 否则权限标识拼错 / PERMS 没导入（value 为 undefined）时按钮**永久可见**，
+// 与函数层 hasPermission 的 fail-closed 口径不一致。这组用例钉住该分支，
+// 防止悄悄退回「空值放行」。
 describe('v-permission 指令（applyPermission）', () => {
   beforeEach(() => {
     localStorage.clear();

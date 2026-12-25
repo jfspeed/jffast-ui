@@ -119,25 +119,25 @@ CI 按 `.nvmrc` 安装 Node，四道门禁任一失败即红。
 
 > 后端侧的安全取舍与加固基线见后端仓库的 [`SECURITY.md`](https://github.com/jfspeed/jffast/blob/main/SECURITY.md)。本节只管前端这一侧。
 
-### 9.1 已收紧项（改动前先读这里的理由）
+### 9.1 安全配置现状
 
-| 项                | 现状                                                        | 为什么                                                                                         |
-| ----------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| CSP `script-src`  | 去掉 `'unsafe-inline'`                                      | 原先内联的 `window.global = window` 已外置为 `public/global-shim.js`（同源脚本），行为完全等效 |
-| CSP `connect-src` | 去掉 `http/https://localhost:*`                             | dev 的跨域由 vite proxy 承接，浏览器侧始终同源；留在生产里等于给 localhost 留一条无用放行口    |
-| 静态路由模式      | `VITE_USE_STATIC_ROUTES=true` 时也会走 `getUserInfo()` 校验 | 此前直接返回静态路由，token 校验被整个跳过 —— 失效 token 仍放行、权限永不刷新                  |
-| `window.open`     | 弹窗类调用补 `noopener`                                     | 防止被打开页面用 `window.opener` 反向操纵本页                                                  |
-| 依赖版本          | vite 6.4.5 / happy-dom 21.0.4 / fast-uri 等                 | 修复 `npm audit` 的 high 级漏洞                                                                |
+| 项                | 当前配置                                                    | 原因                                                                                          |
+| ----------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| CSP `script-src`  | 不含 `'unsafe-inline'`                                      | 全局脚本 `window.global = window` 由同源文件 `public/global-shim.js` 提供，行为与内联脚本等效 |
+| CSP `connect-src` | 不放开 `http/https://localhost:*`                           | dev 的跨域请求由 Vite proxy 承接，浏览器侧始终同源；生产环境同样不向 localhost 放行           |
+| 静态路由模式      | `VITE_USE_STATIC_ROUTES=true` 时同样走 `getUserInfo()` 校验 | 失效 token 不被放行，权限随会话刷新                                                           |
+| `window.open`     | 弹窗类调用统一加 `noopener`                                 | 防止被打开页面通过 `window.opener` 反向操纵本页                                               |
+| 依赖版本          | vite 6.4.5 / happy-dom 21.0.4 / fast-uri 等锁定在当前版本   | 当前依赖清单覆盖 `npm audit` 报告的 high 级漏洞                                               |
 
 ### 9.2 已知取舍（有意保留，不是缺陷，请勿当漏洞提交）
 
-- **CSP 保留 `'unsafe-eval'`** —— **当前不可去除**，去掉并实测过：TDesign 分步表单（把函数 `toString` 后重建）、TDesign 内置的 intlify 消息编译器（编译带插值的文案）、echarts 的 GeoJSON 解析，三处都用 `new Function(...)`。去掉后首屏 `EvalError`、**页面整片空白**（不是局部降级）。要真正移除需先替换这三个依赖。详见 `index.html` 里的 CSP 注释。
-- **CSP `style-src` 保留 `'unsafe-inline'`** —— Vue / TDesign 运行时会注入 `<style>`，属已知取舍，不涉及脚本执行面。
-- **图片直显走签名 URL** —— 头像、附件这类图片要能被 `<img src="...">` 直接引用，而 `<img>` 不会携带 Authorization 头，因此直显统一走 `/sys/file/view/{token}` 短期 HMAC 签名 URL（TTL 900s，匿名白名单，2026-11-09 起替代 `/upload/**` 静态直读）。签名过期由前端换发接口重新获取；敏感文件受 `sys_file` 归属校验保护，拿到旧路径 URL 不再可读。
-- **`user/index.vue` 的 `window.open` 不加 `noopener`** —— 社交授权回调靠 `window.open` 的返回值与 `event.source` 做身份校验，加了会被置为 null 导致绑定静默失败。其它弹窗仍应加 `noopener`。
+- **CSP 保留 `'unsafe-eval'`** —— **当前不可去除**：TDesign 分步表单（把函数 `toString` 后重建）、TDesign 内置的 intlify 消息编译器（编译带插值的文案）、echarts 的 GeoJSON 解析，三处都使用 `new Function(...)`。移除该指令后首屏抛 `EvalError`、**页面整片空白**（不是局部降级）。要真正移除需先替换这三个依赖。详见 `index.html` 里的 CSP 注释。
+- **CSP `style-src` 保留 `'unsafe-inline'`** —— Vue / TDesign 运行时会注入 `<style>`，不涉及脚本执行面。
+- **图片直显走签名 URL** —— 头像、附件这类图片要能被 `<img src="...">` 直接引用，而 `<img>` 不会携带 Authorization 头，因此直显统一走 `/sys/file/view/{token}` 短期 HMAC 签名 URL（TTL 900s，匿名白名单）。签名过期由前端换发接口重新获取；敏感文件受 `sys_file` 归属校验保护，无有效签名的 URL 不可读。
+- **`user/index.vue` 的 `window.open` 不加 `noopener`** —— 社交授权回调靠 `window.open` 的返回值与 `event.source` 做身份校验，加 `noopener` 会使返回值为 null，导致绑定静默失败。其它弹窗仍应加 `noopener`。
 
 ### 9.3 密钥
 
-- 仓库**不存任何密钥字面量**，也不提供 `.env.production`；`npm run build` 走 `--mode release`，实际读 `.env` / `.env.release`
-- 生产构建必须注入 `VITE_RSA_PUBLIC_KEY`（缺失或不是合法 RSA 公钥时 `vite.config.ts` 直接 fail-fast）
-- 后端 `RSA_PRIVATE_KEY` 必须与该公钥**成对**更换（见第 6 节）
+- 仓库**不存任何密钥字面量**，也不提供 `.env.production`；`npm run build` 走 `--mode release`，读取 `.env` / `.env.release` / `.env.release.local`。
+- 生产构建必须注入 `VITE_RSA_PUBLIC_KEY`（缺失或不是合法 RSA 公钥时 `vite.config.ts` 直接 fail-fast）。
+- 后端 `RSA_PRIVATE_KEY` 必须与该公钥**成对**更换（见第 6 节）。

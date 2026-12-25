@@ -164,8 +164,8 @@ const handleTrigger = async (row: any) => {
 };
 
 const handleViewLog = (row: any) => {
-  // 必须用 useRouter()：本仓从未给 window.$router 赋值（应用走 app.use(router) → globalProperties），
-  // 旧写法 (window as any).$router?.push(...) 可选链短路 → 点了没反应且无任何报错。
+  // 必须用 useRouter()：本仓不给 window.$router 赋值（应用走 app.use(router) → globalProperties），
+  // 读 (window as any).$router?.push(...) 会因可选链短路而无反应、也无任何报错。
   // 按路由名跳：本项目静态路由与菜单驱动路由是两套 URL（静态 /system/job/log），写死 path 在菜单调整后会失效
   router.push({ name: 'SystemJobLog', query: { jobName: row.jobName, jobGroup: row.jobGroup } });
 };

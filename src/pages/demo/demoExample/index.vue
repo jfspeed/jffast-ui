@@ -261,8 +261,8 @@ const handleImportTemplate = () => {
 };
 
 const handleImportFile = (files: any) => {
-  // TDesign Upload 的 onChange 首参是**数组**（onChange?: (value: Array<T>, context) => void），
-  // 旧写法从首参解构 { file } 恒为 undefined ⇒ 直接 return ⇒ 导入永远不发请求且无任何提示。
+  // TDesign Upload 的 onChange 首参是**数组**（onChange?: (value: Array<T>, context) => void）；
+  // 若从首参解构 { file }，得到的恒为 undefined ⇒ 直接 return ⇒ 导入不发请求且无任何提示。
   const file = (Array.isArray(files) ? files[0] : files) as { raw?: File } | undefined;
   if (!file?.raw) return;
   api.demoExample

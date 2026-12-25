@@ -112,6 +112,6 @@ export const useUserStore = defineStore('user', {
         .catch(() => undefined);
     },
   },
-  // token 单源：localStorage['token']（request/websocket 只读它）；pinia 内存态由 state 初始化 hydrate，不再双写。
+  // token 单源：localStorage['token']（request/websocket 只读它）；pinia 内存态由 state 初始化 hydrate，不重复写入。
   persist: false,
 });

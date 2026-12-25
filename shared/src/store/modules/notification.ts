@@ -121,8 +121,8 @@ export const useNotificationStore = defineStore('notification', {
 
     /**
      * 切换语言后重新拉取通知列表与未读角标，让已入库的通知文案按新语言重新渲染。
-     * 2026-09-28 由 typecheck 发现：`useLocale.changeLocale` 一直在调它，但该动作从未存在
-     * ⇒ 每次切换语言都会抛 `refreshMsgData is not a function`。
+     * `useLocale.changeLocale` 会调用本动作；动作缺失时每次切换语言都会抛
+     * `refreshMsgData is not a function`。
      */
     async refreshMsgData() {
       await this.fetchNotifications();

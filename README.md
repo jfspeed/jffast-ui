@@ -9,7 +9,7 @@
 [![Vite](https://img.shields.io/badge/Vite-6.x-purple)](https://vitejs.dev/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue)](https://www.apache.org/licenses/LICENSE-2.0)
 
-[快速开始](#快速开始) · [功能特性](#功能特性) · [开发指南](docs/前端开发指南.md)
+[快速开始](#-快速开始) · [上手文档](docs/quickstart.md) · [功能特性](#核心特性) · [开发指南](docs/前端开发指南.md)
 
 </div>
 
@@ -67,52 +67,34 @@ jffast-ui/
 
 ## 🚀 快速开始
 
-### 环境要求
-
-| 依赖    | 版本                                                                                        |
-| ------- | ------------------------------------------------------------------------------------------- |
-| Node.js | `^22.22.1 \|\| ^24 \|\| >=26`（推荐 24 LTS，见 `.nvmrc`）                                   |
-| npm     | 10.x+（随 Node 22/24 自带；`engines` 只声明 node，`.npmrc` 的 `engine-strict` 只约束 node） |
-
-> **RSA 公钥**：开发模式由后端 `GET /sys/rsaPublicKey` 动态下发，无需配置。
-> 生产构建（`npm run build` / `--mode release`）必须注入本次部署自己的公钥，缺失会被 `vite.config.ts` 直接拦截（见「构建生产版本」）。仓库里**不存任何密钥字面量**，也没有可沿用的示例公钥可抄。
-
-### 1. 安装依赖
+环境要求：Node.js `^22.22.1 || ^24.0.0 || >=26.0.0`（推荐 24 LTS，见 `.nvmrc`），npm 10.x+；后端 jffast 已在 `http://localhost:7200` 运行（context-path `/jffast-api`）。
 
 ```bash
-npm install
-```
-
-### 2. 启动开发服务器
-
-```bash
+nvm use        # 读取 .nvmrc
+npm ci
 npm run dev
 ```
 
-访问 http://localhost:7201
+打开 <http://localhost:7201>。默认账号 `admin` / `test1234`（公开测试填充值，登录后请立即修改；后端可用 `JFFAST_INIT_PASSWORD` 覆盖初始口令）。
 
-> 默认账号：admin / test1234（公开测试填充值，登录后请立即修改；后端可用 `JFFAST_INIT_PASSWORD` 覆盖）。
-> 首次登录前先按后端 README「初始化数据库」顺序导入 SQL 并以 dev profile 启动后端 7200，否则登录页无法获取菜单/字典。
+后端数据库初始化、启动与全栈 Docker 编排，以及常见问题排查，见 [docs/quickstart.md](docs/quickstart.md)。
 
-### 3. 构建生产版本
+---
+
+## 🏗️ 构建生产版本
 
 ```bash
 VITE_RSA_PUBLIC_KEY=<公钥> npm run build
 ```
 
-公钥**必填**：`vite.config.ts` 对 `VITE_RSA_PUBLIC_KEY` 做 fail-fast——为空、或不是合法的
-RSA 公钥（要求 Base64 编码的 X.509 SPKI DER）时构建直接失败。仓库不提供示例公钥，
-所以拦截条件是"这把钥匙本身合不合法"，而不是"有没有抄到示例值"。
+公钥为构建必填项：`vite.config.ts` 对 `VITE_RSA_PUBLIC_KEY` 做 fail-fast——为空、或不是合法的 RSA 公钥（要求 Base64 编码的 X.509 SPKI DER）时构建直接失败。仓库不存任何密钥字面量。
 
-> 本仓 GitHub Release **只发布源码，不附带 `dist` 包**：构建期公钥必须与部署方后端私钥成对，
-> 通用包无法跨部署复用。部署方按本节命令用自己的密钥对构建。
+- 生产构建走 `--mode release`，依次读 `.env`、`.env.release`、`.env.release.local`（后两者均不入库，需要时自行创建；不存在则跳过，不影响构建）。
+- 公钥用后端工具类 `RsaKeyGenerator`（或 `deploy/gen-rsa.sh`）生成，后端 `RSA_PRIVATE_KEY` 必须成对更换。
+- 开发联调无需配置：公钥由后端 `GET /sys/rsaPublicKey` 动态下发。
+- 发布物仅为源码，`dist/` 不入库、不随 Release 分发。构建期公钥必须与部署方后端私钥成对，通用产物无法跨部署复用，部署方按本节命令用自己的密钥对构建。
 
-- 生产构建走 `--mode release`，依次读 `.env`、`.env.release`、`.env.release.local`
-  （后两者**均不入库**，需要时自行创建；不存在则跳过，不影响构建）
-- 公钥用后端工具类 `RsaKeyGenerator` 生成，后端 `RSA_PRIVATE_KEY` 必须成对更换
-- 开发联调无需配置：公钥由后端 `GET /sys/rsaPublicKey` 动态下发
-
-### 4. 构建镜像（可选）
+### 构建镜像（可选）
 
 ```bash
 docker build --build-arg VITE_RSA_PUBLIC_KEY=<公钥> -t jffast-web:latest .
@@ -194,7 +176,7 @@ docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
 > ⚠️ `VITE_*` 由 Vite 在 **build 时静态烘焙**进产物（`import.meta.env` 编译期替换），容器启动后再改 env 不生效。
 > 只有 `BACKEND_UPSTREAM` / `API_PREFIX` / `RESOLVER` 这三个是 nginx 启动时 `envsubst` 渲染的运行时变量。
 
-升级：`git pull && docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build`
+更新部署：`git pull && docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build`
 
 > ⚠️ `deploy/.env` 含公钥与部署配置，不要提交（`.gitignore` 已忽略）。
 
@@ -237,7 +219,7 @@ http {
 }
 ```
 
-模板里已经处理好的三件事：history 路由刷新回退 `index.html`、静态资源长缓存、API 前缀反代到后端。文件直显走 `${API前缀}/sys/file/view/**`（签名直显），由 API 前缀规则统一转发，**不再需要**单独反代 `/upload/`（后端静态映射已下线）。
+模板里已处理好的三件事：history 路由刷新回退 `index.html`、静态资源长缓存、API 前缀反代到后端。后端没有 `/upload/**` 静态映射；文件直显走 `${API前缀}/sys/file/view/**`（签名 URL），由 API 前缀规则统一转发，无需单独配置上传目录的反代规则。
 
 ---
 
@@ -407,8 +389,8 @@ server: {
       changeOrigin: true,
       ws: true, // 站内通知 WebSocket 必须开启，否则推送不可达
     },
-    // '/upload' 代理已删除：后端静态映射下线，文件直显走
-    // `${VITE_API_URL}/sys/file/view/**`（签名直显），由上面的规则统一转发。
+    // 文件直显走 `${VITE_API_URL}/sys/file/view/{id}?ticket=...`（签名 URL），
+    // 由上面的代理规则统一转发，无需单独的上传目录代理规则。
   },
 }
 ```

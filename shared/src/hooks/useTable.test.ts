@@ -23,7 +23,7 @@ import { useTable } from '@/hooks/useTable';
  *
  * 背景：TDesign 的 `DialogPlugin.confirm` 返回的是 **DialogInstance，不是 Promise**
  * （tdesign-vue-next es/dialog/type.d.ts：DialogConfirmMethod = (options, context) => DialogInstance）。
- * 旧实现写成：
+ * 若写成：
  *   const confirmed = await DialogPlugin.confirm({ ... });
  *   if (!confirmed) return;
  *   await handleBatchDelete();
@@ -31,7 +31,7 @@ import { useTable } from '@/hooks/useTable';
  * ⇒ 破坏性操作在用户点确认之前就已经执行掉了，确认框形同虚设。
  *
  * 这条测试把「只有点了确定才删除」锁死：mock 的 confirm 返回的是实例对象
- * （不是 Promise），一旦实现退回 await 写法，本用例会立刻变红。
+ * （不是 Promise），实现若退回 await 写法，本用例立刻变红。
  */
 const { confirmMock } = vi.hoisted(() => ({
   confirmMock: vi.fn(),
@@ -70,7 +70,7 @@ describe('useTable.handleBatchDeleteConfirm 的二次确认', () => {
 
     table.handleBatchDeleteConfirm();
 
-    // 关键回归点：确认框还开着，删除绝不能已经发生
+    // 确认框还开着时，删除绝不能已经发生
     expect(confirmMock).toHaveBeenCalledTimes(1);
     expect(batchDelete).not.toHaveBeenCalled();
 

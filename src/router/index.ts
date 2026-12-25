@@ -37,8 +37,8 @@ const defaultRouterList: Array<RouteRecordRaw> = [
     redirect: '/dashboard/dashboardBase',
   },
   {
-    // 旧首页路径（改名前的静态路由）兜底：存量标签页 / 书签 / localStorage 里仍是它，
-    // 而菜单生成的路由 path 是驼峰 dashboardBase。无 name ⇒ 不参与同名覆盖。
+    // 兼容存量标签页 / 书签 / localStorage 中保存的 /dashboard/base 地址；
+    // 菜单生成的路由 path 是驼峰 dashboardBase。无 name ⇒ 不参与同名覆盖。
     path: '/dashboard/base',
     redirect: '/dashboard/dashboardBase',
   },
@@ -52,16 +52,15 @@ const defaultRouterList: Array<RouteRecordRaw> = [
   },
   {
     // 404 落点页必须是**真实路由**：PAGE_NOT_FOUND_ROUTE（/:w+）与守卫多处
-    // next({ path: '/result/404' }) 都指向这里。此前它只存在于常量的 redirect 目标里，
-    // 从无记录注册 ⇒ /result/404 又被 /:w+ 匹配 ⇒ redirect 回自身 ⇒
-    // pushWithRedirect 无限递归 RangeError: Maximum call stack size exceeded（整页空白）。
+    // next({ path: '/result/404' }) 都指向这里。若该路径没有路由记录，会被 /:w+ 匹配，
+    // 进而 redirect 回自身，形成 pushWithRedirect 无限递归
+    // RangeError: Maximum call stack size exceeded（整页空白）。
     path: '/result/404',
     name: 'result404',
     component: () => import('@/pages/result/404/index.vue'),
   },
-  // 403 / 500 两个页面此前只有 .vue 文件、**没有任何路由记录**，直接访问会被下面的
-  // catch-all 吃掉渲染成 404 页 —— 「页面画了却到不了」的死资源。这里补注册，
-  // 供守卫在「已登录但无权限」/「服务异常」时落到对应页。
+  // 403 / 500 页面必须注册路由，否则直接访问会被下面的 catch-all 吃掉渲染成 404 页，
+  // 成为「页面画了却到不了」的死资源；守卫在「已登录但无权限」/「服务异常」时落到对应页。
   {
     path: '/result/403',
     name: 'result403',

@@ -133,9 +133,9 @@ export function transformObjectToRoute<T = RouteItem>(routeList: RouteItem[]): T
         route.meta = route.meta || {};
       }
     } else {
-      // 2026-10-17 兜底：component 缺省 = 目录类菜单（children 来自数据库）。
-      // 原实现直接 throw，异常穿透路由构建 → permission.ts catch 强制登出，
-      // 一旦库里存在一条无 component 的菜单，任何登录都会崩回 /login（浏览器实测回归）。
+      // component 缺省 = 目录类菜单（children 来自数据库）：
+      // 若直接 throw，异常穿透路由构建会被 permission.ts catch 强制登出，
+      // 库里存在一条无 component 的菜单时任何登录都会崩回 /login。
       // 目录类（有子节点）走父布局占位；叶子（无子节点）走 404 组件兜底。
       if (route.children && route.children.length > 0) {
         route.component = PARENT_LAYOUT() as RouteComponent;

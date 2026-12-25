@@ -121,8 +121,8 @@ export async function login(page: Page): Promise<void> {
   await page.getByPlaceholder('请输入密码').fill(password);
   await fillCaptchaIfShown(page);
 
-  // 后端失败也是 HTTP 200 + code=500，只等 URL 变化会白等满超时且拿不到原因（2026-10-29 实测），
-  // 所以先抓登录响应：拿到明确失败就立即抛，拿不到响应再退回原来的 URL 等待。
+  // 后端失败也是 HTTP 200 + code=500，只等 URL 变化会白等满超时且拿不到原因，
+  // 所以先抓登录响应：拿到明确失败就立即抛，拿不到响应再回退到 URL 等待。
   const pendingResponse = page
     .waitForResponse((res) => res.url().includes(LOGIN_API_PATH) && res.request().method() === 'POST', {
       timeout: 20000,

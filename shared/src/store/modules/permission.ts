@@ -34,9 +34,9 @@ interface RouteItem {
 /**
  * 多租户（商业版）专有菜单的 path 白名单，取值即后端 `sys_menu.path` 的实际形态。
  *
- * 2026-10-14 评审：旧实现是 `['tenant'].includes(route.path)` —— sys_menu 的 path 实际形如
- * `proTenantConfig` / `proSystemTenant`（顶层目录经 `getRouterPath` 还会带前导 `/`），
- * 精确匹配从不命中 ⇒ `VITE_ENABLE_MULTI_TENANT` 开关在路由层形同虚设。
+ * sys_menu 的 path 实际形如 `proTenantConfig` / `proSystemTenant`（顶层目录经 `getRouterPath`
+ * 还会带前导 `/`），用 `['tenant'].includes(route.path)` 精确匹配从不命中，
+ * 会让 `VITE_ENABLE_MULTI_TENANT` 开关在路由层形同虚设；匹配前需先归一化（去前导 `/`、转小写）。
  * 这里也**不能**放宽成「path 含 tenant」：开源版自有的演示菜单 `demoTenantExample`
  * （租户隔离示例）会被一起删掉。
  */
@@ -120,8 +120,8 @@ export const usePermissionStore = defineStore('permission', {
       try {
         if (this.useStaticRoutes) {
           // 静态路由只是「不按后端菜单拼装路由」，**不等于可以跳过会话校验**。
-          // auth.getUserInfo() 是全仓唯一在路由初始化阶段向后端确认 token 有效性的调用点——
-          // 此前这里直接 return，导致：
+          // auth.getUserInfo() 是全仓唯一在路由初始化阶段向后端确认 token 有效性的调用点；
+          // 若跳过它直接 return：
           //   1) 已过期 / 已被踢出 / 已吊销的 token 仍能带着 localStorage 里的旧权限进全量路由树；
           //   2) 'user_permissions' 永不刷新，权限被回收后要等到显式登出才生效。
           // 因此这里仍然请求一次：用它的身份与权限结果刷新本地缓存，但路由树依旧取静态清单。

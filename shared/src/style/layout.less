@@ -315,7 +315,7 @@
 // 断点口径与 shared/src/hooks/useResponsive.ts 的 RESPONSIVE_BREAKPOINTS 保持一致：
 // 手机 ≤768px、平板 ≤960px；>960px 一律保持桌面布局形态。
 
-// 平板及以下：去掉内容侧 760px 最小宽，窄屏不再整页横向溢出
+// 平板及以下：去掉内容侧 760px 最小宽，避免窄屏整页横向溢出
 @media (width <= 960px) {
   .t-layout.t-layout--with-sider > .t-layout {
     min-width: 0;

@@ -17,10 +17,8 @@
 /**
  * 登录跳转 `redirect` 参数的**唯一**读写入口。
  *
- * 2026-09-29 缺陷修复（`test_logout_session_401` 第 7 步：重新登录回不到原页面）：
- * `redirect` 此前散落在 6 处各自 `encodeURIComponent` / `decodeURIComponent`，
- * 其中 401 处理取的是 `router.currentRoute.fullPath` —— 冷启动时首次导航尚未完成，
- * 该值还是 Vue Router 的 START location（`/`），于是 `redirect` 被覆盖成 `/`，
+ * 401 处理不能直接取 `router.currentRoute.fullPath`：冷启动时首次导航尚未完成，
+ * 该值还是 Vue Router 的 START location（`/`），`redirect` 会被覆盖成 `/`，
  * 重新登录只能落到首页；覆盖与写入的时序不同，结果还时好时坏。
  *
  * 约定：编码、解码、白名单校验、构造「去登录页」location 全部收敛在本文件，

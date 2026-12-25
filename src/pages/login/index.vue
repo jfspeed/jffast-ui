@@ -387,7 +387,7 @@ const doLogin = async () => {
       MessagePlugin.warning(res.data.passwordExpiredMsg || t('pages.login.passwordExpiredTip'));
     }
   } catch {
-    // 拦截器已弹出错误提示，这里不再重复提示
+    // 错误提示由响应拦截器统一弹出，这里不重复提示
     // 登录失败后检查是否需要验证码；已显示则重置凭证让用户重新验证
     await checkNeedCaptcha();
     if (needCaptcha.value) {

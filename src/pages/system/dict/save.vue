@@ -108,7 +108,7 @@ const onNameBlur = async () => {
   if (form.name && !form.code) {
     const res = await api.dict.createDictCode(form.name);
     // 二次确认：blur 触发到响应返回之间存在窗口，用户可能已手输编码；
-    // 无条件回填会静默覆盖用户输入（浏览器实测回归：提交被后端「编码已存在」拒绝）
+    // 无条件回填会静默覆盖用户输入：用户已手输编码时，提交会被后端以「编码已存在」拒绝
     if (res?.data && !form.code) {
       form.code = res.data;
     }

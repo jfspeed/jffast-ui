@@ -186,7 +186,7 @@ const projectTypeLabel = computed(() => {
   return t('pages.system.codegen.projectTypeLabel');
 });
 
-// 命名前缀由后端统一下发，不同项目形态前缀不同，前端不再硬编码
+// 命名前缀由后端统一下发，不同项目形态前缀不同，前端不硬编码
 const namingPrefix = computed(() => envInfo.value?.namingPrefix || 'jffast-');
 
 const previewFullModuleName = computed(() => {
@@ -198,7 +198,7 @@ const previewFullModuleName = computed(() => {
 
 const previewModulePath = computed(() => {
   if (!newModuleName.value || !envInfo.value?.projectRoot) return '-';
-  // 业务聚合目录名由后端下发，前端不再硬编码
+  // 业务聚合目录名由后端下发，前端不硬编码
   const bizDir = envInfo.value?.bizDirName || 'jffast-biz';
   return `${envInfo.value.projectRoot}/${bizDir}/${previewFullModuleName.value}`;
 });

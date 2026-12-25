@@ -1,6 +1,6 @@
 # jffast-ui 项目规则
 
-> 疾风框架基础前端（Base，Apache 2.0）。最后更新：2026-10-29  
+> 疾风框架基础前端（Base，Apache 2.0）。
 > 结构：协作规范 → 前端规范 → 项目信息。冲突时以本文件「前端规范」与权威文档摘要为准。
 
 <!-- BEGIN: 协作规范 -->
@@ -15,7 +15,7 @@
 > - **身份类**：姓名、个人邮箱、手机号、账号名、本机用户名
 > - **环境类**：本机绝对路径、私有端口、私有项目名、内部域名、内部机制（如同步方式）
 >
-> 下文一律用「私有信息」指代这两类，不再细分称呼。
+> 下文一律用「私有信息」统称这两类。
 > 需要落地的**实际值**一律放 `LOCAL.md`（该文件不入库，必须列入 `.gitignore`）；`AGENTS.md` 里只保留引用，不写值。
 
 ## 一、开发原则：先分析再实现
@@ -149,7 +149,7 @@ src/pages/{模块}/{页面名}/
 
 ## 四、常见坑与已知限制
 
-- **`tool.js` 已删除**：加解密只走 `crypto.js`（底层 `node-forge`，RSA-OAEP：SHA-256 摘要 + MGF1-SHA1，不是 Web Crypto），勿再引用
+- 加解密统一走 `crypto.js`（底层 `node-forge`，RSA-OAEP：SHA-256 摘要 + MGF1-SHA1，不是 Web Crypto）；加密能力只在该文件维护，不要引用其他加解密工具文件
 - **`/jffast-api` 代理必须 `ws: true`**，否则站内通知 WebSocket 升级不转发
 - **同一代理还须 `rewriteWsOrigin: true`**：后端把「`allowed-origins` 留空」定义为**只放行同源握手**
   （Spring `OriginHandshakeInterceptor`：非同源且来源不在名单 ⇒ 403）。dev 下浏览器 `Origin` 是页面源
@@ -253,10 +253,6 @@ jffast-ui/
 - 路由守卫（`src/permission.ts`）对声明了 `meta.perm` 的路由做页面级权限校验，**冷加载（刷新/直连 URL）与热跳转同口径**；新增静态路由若要控权限必须显式写 `meta.perm`，否则任何登录用户知道 URL 即可直达
 - **登出只有单一流程**（`shared/src/layouts/components/Header.vue` 的 `handleLogout`）：先 `await getAuthApi().auth.logout()` 吊销后端会话（失败不阻塞退出），再 `await user.logout()` 清 Pinia / localStorage / cookie / WebSocket，再 `await permissionStore.restoreRoutes()` 卸载动态路由，最后 `router.replace(buildLoginRoute(...))`。新增登出入口必须复用这条链；只跳转 `/login` 会留下上一账号的菜单与权限（同标签页、多标签页都会），因为页面不刷新、Pinia 与动态路由仍在内存里
 - 安全：密码 RSA（`crypto.js`）；Token 不写明文敏感信息
-- **生产构建必填 `VITE_RSA_PUBLIC_KEY`**：`vite.config.ts` fail-fast（为空、或不是合法 RSA 公钥即 Base64(X.509 SPKI DER) 解析失败即构建失败）。构建走 `--mode release` 读 `.env` / `.env.release`，用环境变量或 `.env.release.local` 注入；仓库不提供 `.env.production`；CI 由 `ci.yml` 注入。开发联调时公钥由后端 `GET /sys/rsaPublicKey` 动态下发（后端 dev/test 启动时生成一次性密钥对），**仓库不存任何密钥字面量**，也没有示例公钥可供比对
-
-## 七、待填占位符
-
-当前无待填占位符。（早期 `{{文档站路径}}` 占位已收敛：使用者文档位于独立文档站，本仓不再引用具体路径。）
+- **生产构建必填 `VITE_RSA_PUBLIC_KEY`**：`vite.config.ts` fail-fast（为空、或不是合法 RSA 公钥即 Base64(X.509 SPKI DER) 解析失败即构建失败）。构建走 `--mode release` 读 `.env` / `.env.release` / `.env.release.local`，用环境变量或 `.env.release.local` 注入；仓库不提供 `.env.production`；CI 由 `ci.yml` 注入。开发联调时公钥由后端 `GET /sys/rsaPublicKey` 动态下发（后端 dev/test 启动时生成一次性密钥对），**仓库不存任何密钥字面量**
 
 <!-- END: 项目信息 -->

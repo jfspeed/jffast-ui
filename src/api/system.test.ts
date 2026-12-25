@@ -21,10 +21,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  *
  * 背景：`http.delete(url, data)` 的 data **直接就是 axios 的请求体**
  * （shared/src/utils/request.ts：`service.delete(url, { data, ...config })`）。
- * 旧实现写成 `http.delete('/sys/file/batch', { data: ids })`，请求体被包成
+ * 若写成 `http.delete('/sys/file/batch', { data: ids })`，请求体被包成
  * `{"data":[...]}`，而后端签名是 `@RequestBody List<Long> ids`
  * （SysFileController#deleteBatch）—— Jackson 反序列化直接 400，
- * 文件批量删除功能完全不可用，且报错发生在浏览器里、前端只看到一句通用提示。
+ * 文件批量删除完全不可用，且报错发生在浏览器里、前端只看到一句通用提示。
  *
  * 这条测试把「DELETE 带批量 id 时请求体是裸数组」锁死。
  */
@@ -68,7 +68,7 @@ describe('api 请求参数位置与后端签名一致', () => {
     api.file.batchDelete([1, 2, 3]);
 
     expect(httpMock.delete).toHaveBeenCalledWith('/sys/file/batch', [1, 2, 3]);
-    // 曾经写成 { data: ids } → body 变成 {"data":[...]} → 后端 400
+    // 包成 { data: ids } 会让 body 变成 {"data":[...]}，后端反序列化 400
     expect(httpMock.delete).not.toHaveBeenCalledWith('/sys/file/batch', { data: [1, 2, 3] });
   });
 

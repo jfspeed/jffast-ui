@@ -23,11 +23,10 @@ import Layout from '@/layouts/index.vue';
 /**
  * 工作流模块路由。
  *
- * <p>为什么补这个文件：`VITE_USE_STATIC_ROUTES=true`（静态路由模式）下，菜单路由来自
- * `import.meta.glob('./modules/**\/*.ts')` 收集的模块清单，而此前 modules 里只有
- * ai / demo / homepage / system / user —— **没有 flow**。结果是一旦开启该开关，
- * 工作流整个模块不可达（菜单种了 3001-3006、页面 `src/pages/flow/**` 也在，但路由从未注册，
- * 访问只会落到 `/result/404`）。2026-10-29 补上。
+ * <p>注册要求：`VITE_USE_STATIC_ROUTES=true`（静态路由模式）下，菜单路由来自
+ * `import.meta.glob('./modules/**\/*.ts')` 收集的模块清单，flow 必须在本文件显式注册；
+ * 否则开启该开关后工作流整个模块不可达（菜单种了 3001-3006、页面 `src/pages/flow/**` 也在，
+ * 但路由缺失时访问只会落到 `/result/404`）。
  *
  * <p>其它约定与 {@code modules/system.ts} 完全一致：
  * <ul>

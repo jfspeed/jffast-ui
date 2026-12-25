@@ -65,9 +65,9 @@ function copyLegalFiles(): Plugin {
  * 判据：严格 Base64 字符集 + Base64 严格回环 + ASN.1 SEQUENCE 头 + 长度下限
  * （RSA-2048 的 X.509 SPKI 约 294 字节）。
  *
- * 为什么不再比「是否等于仓库曾公开的示例公钥」：那把示例公钥已随历史清理一并移除
- * （仓库内已无任何密钥材料），拿它当哨兵等于比一个永远命不中的字符串，守卫会静默失效。
- * 结构校验比等值比较更强：空值、占位符（not-a-key 之类）、截断串、乱码一律拦得住。
+ * 不采用「与固定示例公钥相等」的等值校验：仓库内没有可比对的密钥材料，
+ * 拿常量当哨兵只会命中一个永远不成立的比较，守卫会静默失效。
+ * 结构校验更强：空值、占位符（not-a-key 之类）、截断串、乱码一律拦得住。
  */
 function isRsaPublicKey(candidate: string): boolean {
   const trimmed = (candidate || '').trim();
@@ -90,10 +90,9 @@ function isRsaPublicKey(candidate: string): boolean {
 /**
  * 生产构建前校验 RSA 公钥（fail-fast）。
  *
- * 此前 `npm run build`（--mode release）只读 `.env`，`VITE_RSA_PUBLIC_KEY` 恒为空 →
- * 产物里没有公钥，登录页在公钥为空时会阻止提交（不再降级明文传输），或完全依赖运行时
- * 拉取 `GET /sys/rsaPublicKey`。生产部署必须注入 VITE_RSA_PUBLIC_KEY。
- * 现改为：构建时公钥缺失或不是一把合法 RSA 公钥一律失败，强制构建方自行注入。
+ * 构建（`npm run build`，--mode release）读 `.env` / `.env.release`；公钥缺失或不是一把
+ * 合法 RSA 公钥一律失败，强制构建方注入 VITE_RSA_PUBLIC_KEY。否则产物里没有公钥，
+ * 登录页会阻止提交（不降级明文传输），或只能依赖运行时拉取 `GET /sys/rsaPublicKey`。
  *
  * 注入方式：`VITE_RSA_PUBLIC_KEY=<公钥> npm run build`，或写入 `.env.release.local`（不入库）。
  */
@@ -123,10 +122,8 @@ export default ({ mode, command }: ConfigEnv): UserConfig => {
   const env = loadEnv(mode, CWD);
   const { VITE_BASE_URL, VITE_API_URL = '/jffast-api', VITE_PROXY_TARGET = 'http://localhost:7200' } = env;
 
-  // 除 test 外的**所有**构建都要强制校验 RSA 公钥。
-  // 此前条件是 `mode === 'release'`，于是 `vite build --mode production` 完全绕过检查 ⇒
-  // 产物里没有公钥 ⇒ 登录将被阻止提交，或只能依赖运行时拉取公钥。仓里还留着一份无人读取的
-  // .env.production 死配置，更容易让人以为"生产就该用 production 模式"。该死配置已删除，这里同时堵上口子。
+  // 除 test 外的**所有**构建都要强制校验 RSA 公钥（`vite build --mode production` 等
+  // 非 release 模式同样适用），否则缺公钥的产物会让登录被阻止提交或只能依赖运行时拉取。
   // test 档（npm run build:test）属于内部环境打包，走 .env 里的配置即可，不被挡住。
   if (command === 'build' && mode !== 'test') {
     assertRsaPublicKeyForBuild(mode, env.VITE_RSA_PUBLIC_KEY);
@@ -177,7 +174,7 @@ export default ({ mode, command }: ConfigEnv): UserConfig => {
 
     server: {
       port: 7201,
-      // 端口被占用时直接报错退出，不再自动 +1（否则会悄悄起出 7202 这类幽灵实例）
+      // 端口被占用时直接报错退出，不自动 +1（否则会悄悄起出 7202 这类幽灵实例）
       strictPort: true,
       host: '0.0.0.0',
       open: true,
@@ -197,8 +194,8 @@ export default ({ mode, command }: ConfigEnv): UserConfig => {
           // 漏掉这条的表现：接口全通、只有站内通知永远收不到推送。
           rewriteWsOrigin: true,
         },
-        // ⚠️ 原先的 '/upload' 代理已删除：后端的 /upload/** 静态映射（登录即可读任意路径）
-        // 已随文件归属模型改造下线。文件直显现在走
+        // ⚠️ 不单独代理 /upload：后端 /upload/** 静态映射登录即可读任意路径。
+        // 文件直显走
         // `${VITE_API_URL}/sys/file/view/{id}?ticket=...`（签名直显，匿名可读），
         // 由上面的 VITE_API_URL 代理规则统一转发，无需单独规则。
       },

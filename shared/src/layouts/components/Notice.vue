@@ -174,7 +174,7 @@ onMounted(async () => {
 
 onUnmounted(() => {
   // ⚠️ 只取消自己的订阅，**不要**关连接：WS 是全应用单例，
-  //    布局切换 / 组件重建 / HMR 都会触发 onUnmounted，关掉会让整站推送静默断开（2026-09-24 评审发现）。
+  //    布局切换 / 组件重建 / HMR 都会触发 onUnmounted，关掉会让整站推送静默断开。
   //    连接由 token 变化（登出断开、换账号重连）与显式登出流程管理。
   disposeMessage?.();
   disposeState?.();

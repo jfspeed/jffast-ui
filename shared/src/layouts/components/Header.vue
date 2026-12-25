@@ -394,7 +394,7 @@ const navToHelper = () => {
 
 // 移动端顶栏压缩（断点口径同 shared/src/hooks/useResponsive.ts 的 RESPONSIVE_BREAKPOINTS.mobile）
 @media (width <= 768px) {
-  // 侧边栏已改为抽屉，顶栏不再避让固定侧栏宽度
+  // 移动端侧边栏为抽屉，顶栏不避让固定侧栏宽度
   .@{starter-prefix}-header {
     &-menu-fixed-side,
     &-menu-fixed-side-compact {

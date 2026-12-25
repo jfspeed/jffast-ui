@@ -35,8 +35,8 @@ export function createCrud(baseUrl, options = {}) {
 }
 
 /**
- * 与 `@/utils/request` 的 `http` 同一份实现（原先这里是逐字副本：两份 download
- * 各自处理 blob，修一处漏一处）。业务 API 继续从本模块 import `http`，
+ * `http` 与 `@/utils/request` 是同一份实现：download 等处理只维护一处，
+ * 避免两份副本各自处理 blob、修一处漏一处。业务 API 从本模块 import `http`，
  * 类型口径见 `types/globals.d.ts` 的 `declare module '@/api/core/crud'`。
  */
 export { http } from '@/utils/request';

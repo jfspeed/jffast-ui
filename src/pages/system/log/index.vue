@@ -82,7 +82,7 @@ limitations under the License.
     </t-card>
 
     <!-- 清理历史日志：后端 SysLogController#clean（DELETE /sys/log/clean?days=），
-         权限 system:log:delete；此前后端与菜单种子都有，前端没有入口，能力等于半残 -->
+         权限 system:log:delete；入口按钮由 v-permission 控制，无权限不渲染 -->
     <t-dialog
       v-model:visible="cleanDialogVisible"
       :header="t('pages.system.log.message.cleanConfirmHeader')"

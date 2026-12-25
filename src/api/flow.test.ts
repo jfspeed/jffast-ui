@@ -20,11 +20,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  * 流程图（PNG）加载契约。
  *
  * 背景：全局响应拦截器对 `responseType: 'blob'` 的响应**直接返回 Blob 本身**
- * （shared/src/utils/request.ts），而不是 AxiosResponse。此前 loadDiagramObjectUrl
- * 写的是 `URL.createObjectURL(res.data)` —— res.data 是 undefined，流程图 100% 加载失败，
+ * （shared/src/utils/request.ts），而不是 AxiosResponse；若调用方写
+ * `URL.createObjectURL(res.data)`，res.data 为 undefined，流程图加载失败，
  * 且异常被页面上的空 catch 吞掉，用户只看到「无流程图」空状态。
  *
- * 这条测试把「拦截器返回的是 Blob 本身」这个契约锁住，防止有人改回 res.data。
+ * 这条测试把「拦截器返回的是 Blob 本身」这个契约锁住，防止调用方改回 res.data。
  */
 const requestMock = vi.fn();
 const httpDeleteMock = vi.fn();
@@ -63,7 +63,7 @@ describe('flow.loadDiagramObjectUrl', () => {
 
     expect(url).toBe('blob:mock-url');
     expect(URL.createObjectURL).toHaveBeenCalledWith(blob);
-    // 关键回归点：曾经误用 res.data（undefined），导致 createObjectURL 抛 TypeError
+    // 不能把 undefined（res.data）传给 createObjectURL，否则抛 TypeError
     expect(URL.createObjectURL).not.toHaveBeenCalledWith(undefined);
   });
 
@@ -84,10 +84,10 @@ describe('flow.loadDiagramObjectUrl', () => {
  * 取消流程实例的 reason 参数位置。
  *
  * 背景：后端 `WfProcessController#cancelInstance` 的 reason 是
- * `@RequestParam(required = false) String reason`（**查询参数**），
- * 旧实现却把它放进 DELETE 的请求体（`http.delete(url, { reason })`），
- * 而 `http.delete(url, data)` 的 data 就是 body —— Spring 根本收不到，
- * 取消原因被静默丢掉（流程实例里记成空），页面照样提示「取消成功」。
+ * `@RequestParam(required = false) String reason`（**查询参数**）；
+ * 若放进 DELETE 请求体（`http.delete(url, { reason })`），而
+ * `http.delete(url, data)` 的 data 就是 body，Spring 根本收不到，
+ * 取消原因会被静默丢掉（流程实例里记成空），页面照样提示「取消成功」。
  */
 describe('flow.cancelInstance 的 reason 走查询参数', () => {
   beforeEach(() => {
@@ -112,7 +112,7 @@ describe('flow.cancelInstance 的 reason 走查询参数', () => {
     expect(httpDeleteMock).toHaveBeenCalledWith('/flow/process/instance/pid-2', null, {
       params: { reason: undefined },
     });
-    // 关键回归点：曾经是 { reason } 作为 body
+    // reason 不能作为 DELETE 请求体发送（{ reason } 会被放进 body）
     expect(httpDeleteMock).not.toHaveBeenCalledWith('/flow/process/instance/pid-2', { reason: undefined });
   });
 });

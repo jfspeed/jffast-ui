@@ -60,7 +60,7 @@ server {
         proxy_send_timeout 300s;
     }
 
-    # ⚠️ 原先的 location ^~ /upload/ 段已删除：后端的 /upload/** 静态映射（登录即可读任意路径）
-    # 已随文件归属模型改造下线。文件直显现在走 ${API_PREFIX}/sys/file/view/{id}?ticket=...，
+    # ⚠️ 不在此反代 /upload/**、也不对外直出该路径：后端 /upload/** 静态映射登录即可读任意路径。
+    # 文件读取走 ${API_PREFIX}/sys/file/view/{id}?ticket=...，
     # 由上面的 ${API_PREFIX} 反代段统一转发，无需单独规则。
 }

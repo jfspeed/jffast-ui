@@ -96,7 +96,7 @@ const flattenMenus = (routes: MenuNode[], parentPath = ''): SearchMenuItem[] => 
     let title = '';
     if (typeof rawTitle === 'object' && rawTitle !== null) {
       const localized = rawTitle as Record<string, string>;
-      // 按当前语言取标题；英文环境此前恒取 zh_CN，搜索结果是中文
+      // 按当前语言取标题；英文环境不能恒取 zh_CN，否则搜索结果仍是中文
       title = localized[i18n.global.locale.value] || localized.zh_CN || '';
     } else if (typeof rawTitle === 'string') {
       title = rawTitle;

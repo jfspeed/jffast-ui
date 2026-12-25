@@ -169,8 +169,8 @@ const columns = computed<PrimaryTableCol[]>(() => [
     title: t('common.operation'),
     width: 140,
     fixed: 'right',
-    // 行级按钮与页面上方"新增模板"按钮（`v-permission`）保持一致：无权限则不渲染
-    // （2026-09-24 评审发现这里原先是不受控的裸 <a>，与分组区权限指令不一致）
+    // 行级按钮与页面上方"新增模板"按钮（`v-permission`）保持一致：无权限则不渲染，
+    // 不使用不受控的裸 <a>，与分组区权限指令口径一致。
     cell: (h, { row }) =>
       h('div', { style: 'display:flex;gap:8px;' }, [
         ...(hasPermission('system:notification:template:edit')

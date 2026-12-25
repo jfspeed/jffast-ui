@@ -64,7 +64,7 @@ async function mockPostSelect(page: Page, payload: CrudPayload): Promise<void> {
  * 岗位多选控件本体。
  *
  * 定位口径 = tdesign-vue-next 按 `<t-form-item name="postList">` 生成的 `t-form-item__postList`
- * 类名（实测 DOM：`<div class="t-form__item t-form-item__postList">`）。三个坑都实测踩过：
+ * 类名（DOM 实际为 `<div class="t-form__item t-form-item__postList">`）。三个定位注意点：
  * - `getByPlaceholder('请选择岗位')`：岗位是 tag-input，有已选值时 inner input 的 placeholder
  *   被清空成 `""`，而本冒烟的详情恒带一个回填岗位 ⇒ placeholder 缺席是正常表现，拿它当断言
  *   会把「功能正常」误判成「控件没渲染」。
@@ -136,7 +136,7 @@ test.describe('用户岗位绑定冒烟', () => {
     await dialogButton(page, '取消').click();
     // 「取消」必须真的不发更新请求：否则这条冒烟只证明了面板能开能勾，
     // 用户点取消后绑定已被整组替换也照样全绿。
-    // （负向对照已实测：同一监听器下改点「保存」会记录到 1 次 /sys/user/update。）
+    // （负向对照：同一监听器下点「保存」会记录 1 次 /sys/user/update。）
     await expect(postControl(page)).toBeHidden();
     await page.waitForTimeout(500);
     expect(updateRequests, `点「取消」不得发出 /sys/user/update，实际发出 ${updateRequests.length} 次`).toHaveLength(0);

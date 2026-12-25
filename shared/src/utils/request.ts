@@ -168,7 +168,7 @@ function isSessionExpiredCode(code?: number): boolean {
  * 登录失效的统一处理：
  * ① 单飞去重 —— 页面并发发起多个请求同时 401 时，不会反复 replace(路由)；
  * ② 显式清理登录态（清 token / 权限缓存）；WS 的 token 巡检会因此自动断开连接，
- *    不再只依赖 permission.ts 的 afterEach 兜底（若跳转被并发打断，登录态会残留）。
+ *    不能只依赖 permission.ts 的 afterEach 兜底（若跳转被并发打断，登录态会残留）。
  */
 export async function handleSessionExpired() {
   if (sessionExpiredHandling) return;
@@ -296,9 +296,9 @@ service.interceptors.response.use(
         }
         MessagePlugin.error(resolveErrorMessage({ code: 500, message: raw }));
       } else if (status === 401) {
-        // 401 只表示「未登录 / 登录已失效」，不代表「无权限」（那是 403）。
-        // 早先这里弹的模态框写的是「无权限访问」，语义错位；而且 401 一定伴随跳转登录页，
-        // 模态框还要求用户再点一次「确认」才走，纯属多余。现在只提示一次 toast + 直接跳登录页。
+        // 401 只表示「未登录 / 登录已失效」，不代表「无权限」（那是 403）；
+        // 且 401 一定伴随跳转登录页，弹窗要求用户再点一次「确认」属于多余交互。
+        // 这里只提示一次 toast 并直接跳登录页。
         notifySessionExpired();
         handleSessionExpired();
       } else {
