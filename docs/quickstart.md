@@ -5,7 +5,7 @@
 ## 前提
 
 - Node.js `^22.22.1 || ^24.0.0 || >=26.0.0`（推荐 24 LTS，`.nvmrc` 固定为 24），npm 10.x+。
-- 后端 jffast 已在 `http://localhost:7200` 运行，context-path 为 `/jffast-api`。数据库初始化、后端启动与全栈 Docker 一键编排见后端仓快速开始：<https://github.com/jfspeed/jffast/blob/master/docs/quickstart.md>。
+- 后端 jffast 已在 `http://localhost:7200` 运行，context-path 为 `/jffast-api`。数据库初始化、后端启动与全栈 Docker 一键编排见后端仓快速开始：<https://github.com/jfspeed/jffast/blob/main/docs/quickstart.md>。
 
 ## 三步启动
 
@@ -16,6 +16,8 @@ npm run dev    # 启动 Vite 开发服务器
 ```
 
 打开 <http://localhost:7201>。默认登录账号 `admin` / `test1234`（公开测试填充值，登录后请立即修改；后端可用 `JFFAST_INIT_PASSWORD` 覆盖初始口令）。
+
+> **Windows 用户**：`nvm use` 读取 `.nvmrc` 是 nvm-sh（macOS / Linux / WSL）的能力；nvm-windows 不读 `.nvmrc`，请改为 `nvm use 24`。其余命令（`npm ci`、`npm run dev`）在 PowerShell / CMD 下可直接使用。
 
 `npm run dev` 会自动打开浏览器；7201 被占用时 Vite 直接报错退出（`strictPort`），不会自动换端口。
 
@@ -49,10 +51,16 @@ npm run dev    # 启动 Vite 开发服务器
 VITE_RSA_PUBLIC_KEY=<与后端私钥成对的公钥> npm run build   # 产物在 dist/
 ```
 
+Windows PowerShell 不支持 `VAR=value cmd` 前缀语法，改为先设环境变量再构建：
+
+```powershell
+$env:VITE_RSA_PUBLIC_KEY = '<与后端私钥成对的公钥>'; npm run build
+```
+
 生产构建必须注入 `VITE_RSA_PUBLIC_KEY`，缺失或不是合法 RSA 公钥（Base64 编码的 X.509 SPKI DER）时构建失败。容器化部署、nginx 反代与运行时变量见 [README.md 的部署章节](../README.md)。
 
 ## 下一步
 
 - 目录结构、请求链路、权限、i18n 与常见问题：[docs/README.md](./README.md)。
 - 编码规范、CRUD 工厂、组件/Hooks 准入与测试约定：[前端开发指南](./前端开发指南.md)。
-- 后端数据库初始化、启动与全栈 Docker 编排：<https://github.com/jfspeed/jffast/blob/master/docs/quickstart.md>。
+- 后端数据库初始化、启动与全栈 Docker 编排：<https://github.com/jfspeed/jffast/blob/main/docs/quickstart.md>。

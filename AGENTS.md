@@ -221,7 +221,7 @@ jffast-ui/
 | npm          | >= 10.x                                                           |
 | 后端（联调） | 7200 /context-path `/jffast-api`                                  |
 
-本机路径等见不入库的 **`LOCAL.md`**。
+本机路径等见不入库的 **`LOCAL.md`**（模板：`LOCAL.md.example`，复制为 `LOCAL.md` 后填写）。
 
 ## 四、开发规范索引
 

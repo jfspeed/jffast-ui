@@ -75,6 +75,8 @@ npm ci
 npm run dev
 ```
 
+> **Windows 用户**：nvm-windows 不读 `.nvmrc`，第一步改为 `nvm use 24`；其余命令在 PowerShell / CMD 下可直接使用。
+
 打开 <http://localhost:7201>。默认账号 `admin` / `test1234`（公开测试填充值，登录后请立即修改；后端可用 `JFFAST_INIT_PASSWORD` 覆盖初始口令）。
 
 后端数据库初始化、启动与全栈 Docker 编排，以及常见问题排查，见 [docs/quickstart.md](docs/quickstart.md)。
@@ -85,6 +87,12 @@ npm run dev
 
 ```bash
 VITE_RSA_PUBLIC_KEY=<公钥> npm run build
+```
+
+Windows PowerShell 不支持 `VAR=value cmd` 前缀语法，改为先设环境变量：
+
+```powershell
+$env:VITE_RSA_PUBLIC_KEY = '<公钥>'; npm run build
 ```
 
 公钥为构建必填项：`vite.config.ts` 对 `VITE_RSA_PUBLIC_KEY` 做 fail-fast——为空、或不是合法的 RSA 公钥（要求 Base64 编码的 X.509 SPKI DER）时构建直接失败。仓库不存任何密钥字面量。
@@ -129,6 +137,8 @@ docker build --build-arg VITE_RSA_PUBLIC_KEY=<公钥> -t jffast-web:latest .
 ### 方式 A：容器化部署（推荐）
 
 前置：Docker 24+ / Compose v2；后端仓已起（或至少已跑过它的 `deploy/init.sh`）。
+
+> **Windows 用户**：`deploy/init.sh` 是 Bash 脚本，需在 Git Bash 或 WSL 中执行（`docker compose` 本身在 PowerShell 下可用）；不装 Bash 就走下文「方式 B」手工构建。
 
 **1）两仓并列 clone**（`init.sh` 靠这个并列关系自动取公钥）：
 
@@ -189,6 +199,8 @@ npm ci
 VITE_RSA_PUBLIC_KEY='<后端那对的公钥>' npm run build
 # 产物：dist/
 ```
+
+Windows PowerShell：`$env:VITE_RSA_PUBLIC_KEY = '<后端那对的公钥>'; npm run build`。
 
 **2）部署静态资源**
 

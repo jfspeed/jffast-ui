@@ -1,0 +1,15 @@
+# LOCAL.md — 本机私有值模板
+
+> 把本文件复制为 `LOCAL.md` 再填写实际值；`LOCAL.md` 已列入 `.gitignore`，不会被提交。
+> `AGENTS.md` 里「本机路径等见 `LOCAL.md`」说的就是这份文件。
+
+| 项 | 本机实际值 | 用途 |
+| --- | --- | --- |
+| Node.js | `v24.x`（或 `^22.22.1`） | `npm ci` / `npm run dev` 的运行时 |
+| 后端地址 | `http://localhost:7200` | 前端代理目标（context-path `/jffast-api`） |
+| 后端仓路径 | `../jffast` | 并列 clone 时 `deploy/init.sh` 从这里取 RSA 公钥 |
+
+## 不该写进 `AGENTS.md` 的值
+
+- 身份类：姓名、邮箱、手机号、账号名、本机用户名
+- 环境类：本机绝对路径、私有端口、内部域名、内部项目名
