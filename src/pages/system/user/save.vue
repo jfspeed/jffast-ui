@@ -25,6 +25,15 @@ limitations under the License.
           :disabled="mode === 'edit'"
         />
       </t-form-item>
+      <t-form-item v-if="showTenantSelect" :label="t('pages.system.tenant.tenantField')" name="tenantId">
+        <t-select
+          v-model="form.tenantId"
+          :options="tenantOptions"
+          :placeholder="t('pages.system.tenant.tenantPlaceholder')"
+          :loading="tenantLoading"
+          clearable
+        />
+      </t-form-item>
       <t-form-item :label="t('common.realName')" name="realName">
         <t-input v-model="form.realName" :placeholder="t('pages.system.user.placeholder.realName')" clearable />
       </t-form-item>
@@ -107,6 +116,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import api from '@/api/system';
+import tenantApi from '@/api/tenant';
 import { useForm } from '@/hooks/useForm';
 import { useUserStore } from '@/store';
 import { encryptPassword, getRsaPublicKey } from '@/utils/rsa-key';
@@ -128,6 +138,7 @@ const { t } = useI18n();
 /** 用户表单 / 提交数据结构（与 defaultForm 对齐；可选以兼容后端动态 payload） */
 interface SysUserFormData {
   id?: number | string;
+  tenantId?: number | string | null;
   userName?: string;
   realName?: string;
   nickName?: string;
@@ -148,6 +159,9 @@ interface SysUserFormData {
 const roleIds = ref<Array<number | string>>([]);
 const roleOptions = ref<Array<{ label: string; value: number | string }>>([]);
 const roleLoading = ref(false);
+
+const tenantOptions = ref<Array<{ label: string; value: number | string }>>([]);
+const tenantLoading = ref(false);
 
 const deptIds = ref<string[]>([]);
 const deptTreeOptions = ref([]);
@@ -183,6 +197,7 @@ const {
 } = useForm({
   defaultForm: {
     id: '',
+    tenantId: null,
     userName: '',
     realName: '',
     nickName: '',
@@ -200,6 +215,22 @@ const {
 const userStore = useUserStore();
 
 const isSuperAdmin = computed<boolean>(() => userStore.isSuperAdmin);
+
+/**
+ * 平台超管在非多租户请求头模式下可显式指定用户归属租户；
+ * 多租户请求头模式（Pro 构建）由 X-Tenant-Id 上下文在服务端自动填充，不展示此选择。
+ */
+const canLoadTenants = computed<boolean>(
+  () => userStore.isSuperAdmin && import.meta.env.VITE_ENABLE_MULTI_TENANT !== 'true',
+);
+
+/**
+ * 平台超管在非多租户请求头模式下可显式指定用户归属租户（仅新增）；
+ * 多租户请求头模式（Pro 构建）由 X-Tenant-Id 上下文在服务端自动填充，不展示此选择。
+ */
+const showTenantSelect = computed<boolean>(
+  () => mode.value === 'add' && canLoadTenants.value && tenantOptions.value.length > 0,
+);
 
 /** 唯一 isEdit 声明；onSubmit 内不得再声明同名局部量 */
 const isEdit = computed<boolean>(() => mode.value === 'edit');
@@ -263,6 +294,22 @@ const loadRoles = async () => {
     roleOptions.value = list.map((item) => ({ label: item.roleName, value: item.id }));
   } finally {
     roleLoading.value = false;
+  }
+};
+
+const loadTenants = async () => {
+  tenantLoading.value = true;
+  try {
+    const res = await tenantApi.list();
+    const list = res?.data || res || [];
+    tenantOptions.value = Array.isArray(list)
+      ? list.map((item) => ({ label: `${item.tenantName} (${item.tenantCode})`, value: item.id }))
+      : [];
+  } catch {
+    // 租户接口未启用（单租户部署）或当前账号无权访问：隐藏租户选择，不影响既有用户表单
+    tenantOptions.value = [];
+  } finally {
+    tenantLoading.value = false;
   }
 };
 
@@ -367,6 +414,9 @@ const onSubmit = async () => {
   if (submitData.id === '' || submitData.id === undefined || submitData.id === null) {
     delete submitData.id;
   }
+  if (!showTenantSelect.value || submitData.tenantId === '' || submitData.tenantId === null) {
+    delete submitData.tenantId;
+  }
 
   // 归属部门：canEditDept 为真且归一后非空才提交；否则键必须消失
   delete submitData.deptId;
@@ -425,6 +475,10 @@ const onSubmit = async () => {
 };
 
 onMounted(() => {
+  // 非超管没有租户列表权限，避免无意义请求触发全局 403 提示
+  if (canLoadTenants.value) {
+    loadTenants();
+  }
   loadRoles();
   loadDeptTree();
   loadPosts();

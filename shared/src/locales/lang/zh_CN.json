@@ -771,6 +771,32 @@
           "deleteTemplateConfirm": "确定删除模板「{name}」吗？"
         }
       },
+      "tenant": {
+        "title": "租户管理",
+        "tenantName": "租户名称",
+        "tenantCode": "租户编码",
+        "contactName": "联系人",
+        "contactPhone": "联系电话",
+        "contactEmail": "联系邮箱",
+        "status": "状态",
+        "expireTime": "到期时间",
+        "expireTimePlaceholder": "留空不限期，如 2030-12-31 或 2030-12-31 23:59:59",
+        "add": "新增租户",
+        "tenantField": "归属租户",
+        "tenantPlaceholder": "不选则为平台账号；选择后用户归属该租户",
+        "placeholder": {
+          "tenantName": "请输入租户名称",
+          "tenantCode": "请输入租户编码（唯一标识）",
+          "contactName": "请输入联系人",
+          "contactPhone": "请输入联系电话",
+          "contactEmail": "请输入联系邮箱"
+        },
+        "statusMap": {
+          "enabled": "启用",
+          "disabled": "禁用"
+        },
+        "defaultTenantTip": "默认租户不可修改或删除"
+      },
       "codegen": {
         "title": "代码生成器",
         "projectTypeLabel": "Base 版（jffast）",

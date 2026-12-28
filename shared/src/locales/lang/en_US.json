@@ -771,6 +771,32 @@
           "deleteTemplateConfirm": "Delete template \"{name}\"?"
         }
       },
+      "tenant": {
+        "title": "Tenant Management",
+        "tenantName": "Tenant Name",
+        "tenantCode": "Tenant Code",
+        "contactName": "Contact Name",
+        "contactPhone": "Contact Phone",
+        "contactEmail": "Contact Email",
+        "status": "Status",
+        "expireTime": "Expire Time",
+        "expireTimePlaceholder": "Leave empty for no expiry, e.g. 2030-12-31 or 2030-12-31 23:59:59",
+        "add": "Add Tenant",
+        "tenantField": "Tenant",
+        "tenantPlaceholder": "Leave empty for platform account; select to assign to a tenant",
+        "placeholder": {
+          "tenantName": "Enter tenant name",
+          "tenantCode": "Enter unique tenant code",
+          "contactName": "Enter contact name",
+          "contactPhone": "Enter contact phone",
+          "contactEmail": "Enter contact email"
+        },
+        "statusMap": {
+          "enabled": "Enabled",
+          "disabled": "Disabled"
+        },
+        "defaultTenantTip": "The default tenant cannot be modified or deleted"
+      },
       "codegen": {
         "title": "Code Generator",
         "projectTypeLabel": "Base Edition (jffast)",

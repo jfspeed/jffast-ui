@@ -59,6 +59,18 @@ export default [
         },
       },
       {
+        path: 'tenant',
+        name: 'SystemTenant',
+        component: () => import('@/pages/system/tenant/index.vue'),
+        meta: {
+          title: {
+            zh_CN: '租户管理',
+            en_US: 'Tenant',
+          },
+          perm: 'system:tenant:view',
+        },
+      },
+      {
         path: 'role',
         name: 'SystemRole',
         component: () => import('@/pages/system/role/index.vue'),
